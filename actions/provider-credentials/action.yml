@@ -10,8 +10,13 @@ description: >
   detecta). Supabase: por cada var.supabase["<base>"] del ambiente, arma
   TF_VAR_supabase con las variables de repo NF_SUPABASE_<AMBIENTE>_<BASE> y,
   fuera de un PR, la variable efímera TF_VAR_supabase_passwords con los
-  secretos SUPABASE_DB_PASSWORD_<BASE> del environment. Sin ninguno de los dos
-  no hace nada.
+  secretos SUPABASE_DB_PASSWORD_<BASE> del environment. Claves de API de
+  modelos (doc 59 §16.4): si el ambiente usa var.ai_api_keys (o
+  var.ai_key_versions), arma TF_VAR_ai_key_versions ({"anthropic": N, …}) con
+  la variable de repo NF_AI_KEYS_<AMBIENTE> y, fuera de un PR, la variable
+  efímera TF_VAR_ai_api_keys ({"anthropic": "…", …}) con los secretos
+  AI_API_KEY_<PROVEEDOR> del environment, enmascarados. Sin ninguno no hace
+  nada.
 
 inputs:
   environment:
@@ -33,7 +38,7 @@ inputs:
     required: false
     default: ''
   secrets-json:
-    description: toJSON(secrets) del job del environment (apply y drift). La acción solo lee SUPABASE_DB_PASSWORD_<BASE> y los enmascara.
+    description: toJSON(secrets) del job del environment (apply y drift). La acción solo lee SUPABASE_DB_PASSWORD_<BASE> y AI_API_KEY_<PROVEEDOR> y los enmascara.
     required: false
     default: '{}'
 
