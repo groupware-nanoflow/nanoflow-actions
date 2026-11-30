@@ -505,6 +505,16 @@ jobs:
     secreto `SUPABASE_DB_PASSWORD_<BASE>` del environment (variable efímera
     `TF_VAR_supabase_passwords`, solo en apply, drift y destroy: la acción
     recibe los secretos en JSON y toma solo esos nombres).
+  - **Claves de API de modelos** (doc 59 §16.4; `ai[].provider`
+    `anthropic_api`/`openai_api`), si el ambiente usa `var.ai_api_keys` o
+    `var.ai_key_versions`: versiones en la variable de repo
+    `NF_AI_KEYS_<AMBIENTE>` (`{"anthropic":{"version":N},…}` →
+    `TF_VAR_ai_key_versions` = `{"anthropic":N,…}`) y clave en el secreto
+    `AI_API_KEY_ANTHROPIC`/`AI_API_KEY_OPENAI` del environment (variable
+    efímera `TF_VAR_ai_api_keys` = `{"anthropic":"…"}`, enmascarada, solo
+    cuando los secretos llegan: un PR no la escribe). Un proveedor nombrado
+    en el `.tf` sin versión falla en plan y apply; sin su secreto, solo en
+    apply. Pruebas: `bash actions/provider-credentials/credentials.test.sh`.
   - **Cómo llegan los secretos del environment.** Un workflow reutilizable solo
     ve los secretos que el llamador le pasa, y `secrets: inherit` no cruza
     organizaciones (el repo de infra vive en la del cliente). Por eso
@@ -678,6 +688,7 @@ usa un repo de AWS. La rama de PostgreSQL flexible (una URL de cola
 RDS); las líneas de AWS y de Supabase no cambian.
 
 Pruebas de los scripts de shell (sin red ni nube):
+`bash actions/provider-credentials/credentials.test.sh`,
 `bash actions/azure-infra-env/resolve.test.sh`,
 `bash actions/db-migrate/migrate.azure-drift.test.sh` y
 `bash actions/db-migrate/migrate.azure-queue.test.sh` (PostgreSQL flexible:
